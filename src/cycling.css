@@ -1,0 +1,313 @@
+#street {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#modes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  margin-left: 12px;
+}
+#modes button {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 22px;
+  font-weight: 700;
+  gap: 7px;
+}
+#modes button[aria-pressed='true'] {
+  color: #0a1922;
+  background: var(--yellow);
+}
+#modes .lucide {
+  width: 17px;
+}
+body:not(.cycling) .manual,
+.cycling .recorded,
+.cycling nav,
+.cycling .skip {
+  display: none;
+}
+.cycling #map {
+  inset: calc(var(--edge) + 70px) var(--edge) auto auto;
+  width: clamp(228px, 20vw, 328px);
+  height: clamp(166px, 24vh, 256px);
+  border: 3px solid #e3f3fcbb;
+  border-radius: 21px;
+  overflow: hidden;
+  box-shadow: 0 8px 26px #0b172438;
+}
+.cycling #map .maplibregl-canvas-container {
+  pointer-events: none;
+}
+.cycling #map .maplibregl-ctrl-attrib {
+  font-size: 10px;
+  line-height: 1.1;
+}
+.cycling .vignette {
+  background: linear-gradient(#06162461, transparent 23%, transparent 60%, #07152680);
+}
+.cycling .views {
+  position: fixed;
+  top: calc(var(--edge) + 82px + clamp(166px, 24vh, 256px));
+  right: var(--edge);
+  display: flex;
+  gap: 8px;
+}
+.views button {
+  height: 39px;
+  min-width: 39px;
+  font-size: 13px;
+  padding: 0 13px;
+}
+.views #expand {
+  padding: 0;
+}
+.power {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.power button {
+  width: 34px;
+  height: 34px;
+  background: #ffffff17;
+  border-radius: 50%;
+}
+.power button:hover {
+  background: #ffffff36;
+}
+.power b {
+  min-width: 55px;
+  text-align: center;
+  font-size: 16px;
+}
+.power > .lucide {
+  fill: var(--yellow);
+  color: var(--yellow);
+}
+.power button:disabled {
+  opacity: 0.45;
+}
+.power #brake {
+  touch-action: none;
+  user-select: none;
+  margin-left: 9px;
+  color: #ffd1bd;
+  background: #973f27a8;
+  width: 70px;
+  border: 1px solid #ff966d7d;
+  border-radius: 22px;
+}
+.power #brake.on {
+  background: #e63b0b;
+  color: white;
+}
+.cycling #play {
+  width: 105px;
+  gap: 7px;
+  border-radius: 24px;
+}
+.cycling #play:has(.lucide-pause) {
+  font-size: 12px;
+  gap: 4px;
+}
+.cycling #play:after {
+  content: attr(aria-label);
+  font-weight: 700;
+}
+.cycling .timeline {
+  height: clamp(26px, 4.2vh, 60px);
+}
+.cycling .readings {
+  background: #0d1a26de;
+}
+.cycling .player {
+  bottom: var(--edge);
+  padding-block: 11px;
+}
+.cycling .speed {
+  margin-block: 12px;
+}
+.cycling .metrics {
+  gap: 10px;
+}
+.cycling #map .endpoint {
+  display: none;
+}
+@media (max-width: 1000px) {
+  #modes {
+    margin-left: 4px;
+  }
+  #modes button {
+    padding: 0 11px;
+  }
+  header a.glass span {
+    display: none;
+  }
+  header a.glass {
+    width: 44px;
+  }
+  .cycling #highest {
+    display: none;
+  }
+  .cycling .readings {
+    width: 216px;
+    padding: 16px;
+  }
+  .cycling .power {
+    gap: 6px;
+  }
+}
+@media (max-width: 760px), (max-height: 590px) {
+  header #modes.glass {
+    width: auto;
+    padding: 3px;
+    height: auto;
+  }
+  #modes button {
+    padding: 0 10px;
+    font-size: 12px;
+    height: 30px;
+  }
+  .cycling .readings {
+    width: auto;
+    padding: 8px 12px;
+  }
+  .cycling .speed {
+    margin: 0;
+  }
+  .cycling .metrics {
+    gap: 5px;
+  }
+  .cycling .metrics > div:last-child {
+    display: none;
+  }
+  .cycling #map {
+    width: 134px;
+    height: 112px;
+    inset: 159px var(--edge) auto auto;
+    border-width: 2px;
+    border-radius: 14px;
+  }
+  .cycling .views {
+    top: 278px;
+    gap: 5px;
+  }
+  .views button {
+    height: 32px;
+    min-width: 32px;
+    padding: 0 7px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .views .lucide {
+    width: 16px;
+  }
+  .cycling #play {
+    width: 36px;
+    height: 36px;
+  }
+  .cycling #play:after,
+  .power > .lucide {
+    display: none;
+  }
+  .cycling #restart {
+    display: flex;
+  }
+  .cycling .power button {
+    width: 29px;
+    height: 29px;
+  }
+  .power #brake {
+    width: 50px;
+    margin: 0;
+  }
+  .power b {
+    font-size: 13px;
+    min-width: 42px;
+  }
+  .cycling .player {
+    padding-inline: 10px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .cycling .timeline {
+    height: 33px;
+  }
+  .cycling .row {
+    gap: 6px;
+  }
+  .cycling #gap {
+    font-size: 10px;
+  }
+  .cycling #map .rider {
+    width: 24px;
+    height: 24px;
+  }
+  .cycling #map .rider svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+@media (max-width: 570px) {
+  header .logo {
+    font-size: 0;
+  }
+  header .logo svg {
+    margin: 0;
+    width: 34px;
+  }
+  .cycling #gap {
+    font-size: 0;
+  }
+  .cycling #restart {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  #modes button {
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .cycling .row,
+  .cycling .power {
+    gap: 4px;
+  }
+  .cycling .player {
+    padding-inline: 7px;
+  }
+  .cycling #play {
+    width: 30px;
+    height: 30px;
+  }
+  .cycling .clock {
+    font-size: 10px;
+  }
+  .cycling .power button {
+    width: 26px;
+  }
+  .power #brake {
+    width: 42px;
+  }
+}
+@media (max-height: 590px) {
+  .cycling .readings {
+    width: 305px;
+  }
+  .cycling #map {
+    inset: 60px var(--edge) auto auto;
+  }
+  .cycling .views {
+    top: 178px;
+  }
+  .cycling .player {
+    padding-block: 5px;
+  }
+  .cycling .timeline {
+    height: 20px;
+  }
+}
