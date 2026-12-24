@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>VELO RIDE • จำลองเส้นทางปั่นจักรยาน</title>
+    <meta name="theme-color" content="#14252f" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23142130'/%3E%3Cpath fill='%23ffda16' d='M10 7h6L8 25H2zm9 0h6l-8 18h-6z'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="./assets/simulator-427D_PID.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/ride-CHmn8s0x.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-CcHMFbW8.js">
+    <link rel="modulepreload" crossorigin href="./assets/view-7scejyFC.js">
+    <link rel="stylesheet" crossorigin href="./assets/simulator-GqCFo7H0.css">
+  </head>
+  <body>
+    <canvas id="stage" aria-label="เส้นทางจักรยานสามมิติ"></canvas>
+    <div class="shade"></div>
+    <header>
+      <div class="identity">
+        <h1>
+          <svg viewBox="0 0 50 36" aria-hidden="true">
+            <path d="M0 2h9l5 18L25 2h10L15 34H9zM39 2h10L29 34H19z" /></svg
+          >VELO<span>RIDE</span>
+        </h1>
+        <button id="routes" class="glass" aria-label="เลือกเส้นทาง">
+          <i data-lucide="mountain-snow"></i><b id="routeName"></b><span id="length"></span
+          ><i data-lucide="chevron-down"></i>
+        </button>
+      </div>
+      <nav aria-label="มุมมองและตั้งค่า">
+        <a
+          class="glass replayLink"
+          href="./replay.html"
+          aria-label="ปั่นบนเส้นทาง GPS และ Replay"
+          title="ปั่นบนเส้นทาง GPS และ Replay"
+        >
+          <i data-lucide="map"></i><span>ปั่น GPS / Replay</span>
+        </a>
+        <button id="camera" class="glass" aria-label="เปลี่ยนมุมกล้อง">
+          <i data-lucide="camera"></i><span id="viewName"></span>
+        </button>
+        <button id="settings" class="glass round" aria-label="ตั้งค่า" title="ตั้งค่า">
+          <i data-lucide="settings"></i>
+        </button>
+        <button id="full" class="glass round" aria-label="เต็มหน้าจอ" title="เต็มหน้าจอ">
+          <i data-lucide="maximize"></i>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section class="stats" aria-label="ข้อมูลการปั่น">
+        <div class="speed"><strong id="speed">0.0</strong><b>km/h</b></div>
+        <div class="numbers">
+          <div>
+            <span><i data-lucide="route"></i>ระยะทาง</span><b id="distance">0.00</b> km
+          </div>
+          <div>
+            <span><i data-lucide="timer"></i>เวลา <em id="rateTag" hidden></em></span
+            ><b id="time">00:00</b>
+          </div>
+          <div>
+            <span><i data-lucide="trending-up"></i>ความชัน</span><b id="grade">0</b> %
+          </div>
+        </div>
+      </section>
+      <section class="actions">
+        <div>
+          <button
+            id="brake"
+            class="glass round"
+            aria-label="กดค้างเพื่อเบรก"
+            title="กดค้างเพื่อเบรก"
+            hidden
+          >
+            <i data-lucide="circle-stop"></i>
+          </button>
+          <button id="play"><i data-lucide="play"></i><span>เริ่มปั่น</span></button>
+          <button id="reset" class="glass round" aria-label="เริ่มใหม่" title="เริ่มใหม่" hidden>
+            <i data-lucide="rotate-ccw"></i>
+          </button>
+        </div>
+        <small><kbd>Space</kbd> <span id="hint">เริ่มปั่น</span></small>
+      </section>
+      <aside class="glass">
+        <div class="progress">
+          <span><i data-lucide="mountain"></i>ระดับความสูง</span><strong id="height"></strong>
+        </div>
+        <svg
+          id="profile"
+          viewBox="0 0 300 56"
+          preserveAspectRatio="none"
+          role="img"
+          aria-label="กราฟความสูงตลอดเส้นทาง"
+        >
+          <defs>
+            <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#ffdc16" stop-opacity=".48" />
+              <stop offset="1" stop-color="#ffdc16" stop-opacity=".03" />
+            </linearGradient>
+          </defs>
+          <path id="area" fill="url(#fill)"></path>
+          <path id="line" fill="none" stroke="#ffdc16" stroke-width="2"></path>
+          <path id="marker" stroke="white" stroke-dasharray="2 2"></path>
+          <circle id="dot" r="4.5" stroke="white" stroke-width="2" fill="#ffce00"></circle>
+        </svg>
+        <div class="ticks"><span>0 km</span><span id="end"></span></div>
+        <div class="effort">
+          <span><i data-lucide="zap"></i>แรงปั่น</span>
+          <button id="minus" aria-label="ลดแรงปั่น"><i data-lucide="minus"></i></button>
+          <strong id="power"></strong>
+          <button id="plus" aria-label="เพิ่มแรงปั่น"><i data-lucide="plus"></i></button>
+        </div>
+      </aside>
+    </main>
+    <dialog id="panel" aria-labelledby="title">
+      <div class="heading">
+        <h2 id="title"></h2>
+        <button class="round" id="close" aria-label="ปิด"><i data-lucide="x"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+  </body>
+</html>

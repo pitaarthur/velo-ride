@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover" />
+    <title>ปั่นเองและ Replay • VELO RIDE</title>
+    <link rel="icon" href="data:," />
+    <script type="module" crossorigin src="./assets/replay-Oo8dH1xa.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/ride-CHmn8s0x.js">
+    <link rel="stylesheet" crossorigin href="./assets/replay-DPIqEoI_.css">
+  </head>
+  <body>
+    <canvas id="street" aria-label="ปั่นจักรยานบนเส้นทาง GPS สามมิติ" hidden></canvas>
+    <div id="map" aria-label="แผนที่เส้นทางการปั่น"></div>
+    <div class="vignette"></div>
+    <header>
+      <a href="./" title="กลับไปโหมดปั่น" class="logo"
+        ><svg viewBox="0 0 50 36"><path d="M0 2h9l5 18L25 2h10L15 34H9zM39 2h10L29 34H19z" /></svg
+        >VELO<span>RIDE</span></a
+      >
+      <div id="modes" class="glass" role="group" aria-label="โหมดเส้นทาง GPS">
+        <button id="replayMode" aria-pressed="true"><i data-lucide="film"></i>Replay</button>
+        <button id="rideMode" aria-pressed="false"><i data-lucide="bike"></i>ปั่นเอง</button>
+      </div>
+      <div class="spacer"></div>
+      <button id="upload" class="glass" title="เลือกไฟล์ GPX หรือ FIT">
+        <i data-lucide="upload"></i><span>นำเข้า GPX / FIT</span>
+      </button>
+      <a href="./" class="glass" title="กลับไปเส้นทางจำลอง"
+        ><i data-lucide="mountain"></i><span>เส้นทางจำลอง</span></a
+      >
+      <input id="files" type="file" accept=".gpx,.fit" multiple hidden />
+    </header>
+    <main hidden>
+      <section class="readings glass">
+        <div class="ride-name">
+          <h1 id="title"></h1>
+          <span id="format"></span>
+        </div>
+        <div id="date"></div>
+        <div class="speed"><b id="speed"></b> km/h</div>
+        <div class="metrics">
+          <div>
+            <label><i data-lucide="route"></i>ระยะทาง</label><b id="distance"></b> km
+          </div>
+          <div>
+            <label><i data-lucide="mountain"></i>ความสูง</label><b id="alt"></b> m
+          </div>
+          <div class="recorded">
+            <label><i data-lucide="heart-pulse"></i>ชีพจร</label><b id="heart"></b> bpm
+          </div>
+          <div class="recorded">
+            <label><i data-lucide="thermometer"></i>อุณหภูมิ</label><b id="temp"></b> °C
+          </div>
+          <div class="manual">
+            <label><i data-lucide="trending-up"></i>ความชัน</label><b id="slope"></b> %
+          </div>
+          <div class="manual">
+            <label><i data-lucide="flag"></i>คงเหลือ</label><b id="remaining"></b> km
+          </div>
+        </div>
+        <footer>
+          <span>ไต่ขึ้นรวม <b id="ascent"></b></span><span id="localTime"></span>
+        </footer>
+      </section>
+      <div class="manual views">
+        <button id="camera" class="glass" title="เปลี่ยนมุมกล้อง (C)">
+          <i data-lucide="camera"></i><span>ตามหลัง</span>
+        </button>
+        <button id="expand" class="glass" title="เปิดแผนที่ Replay ตรงจุดนี้">
+          <i data-lucide="expand"></i>
+        </button>
+      </div>
+      <nav class="glass" aria-label="แผนที่">
+        <button id="north" title="หมุนทิศเหนือขึ้น"><i data-lucide="navigation-2"></i></button>
+        <button id="in" title="ซูมเข้า"><i data-lucide="plus"></i></button>
+        <button id="out" title="ซูมออก"><i data-lucide="minus"></i></button>
+        <button id="layers" title="สลับภาพดาวเทียมและแผนที่ถนน" aria-pressed="true">
+          <i data-lucide="layers"></i>
+        </button>
+        <button id="terrain" title="สลับ 2D และ 3D" aria-pressed="true">3D</button>
+        <button
+          id="scale"
+          title="สลับความสูงภูมิประเทศจริงและขยาย 3 เท่า"
+          aria-label="สัดส่วนความสูงภูมิประเทศ"
+        >
+          3×
+        </button>
+        <button id="follow" title="ติดตามผู้ปั่น"><i data-lucide="locate-fixed"></i></button>
+        <button id="overview" title="ดูทั้งเส้นทาง" aria-pressed="true">
+          <i data-lucide="scan"></i>
+        </button>
+      </nav>
+      <section class="player glass">
+        <div class="row">
+          <button id="play" title="เล่นหรือพัก (Space)"><i data-lucide="play"></i></button>
+          <button id="restart" title="กลับไปจุดเริ่มต้น"><i data-lucide="rotate-ccw"></i></button>
+          <div class="clock">
+            <b id="now"></b><span class="recorded"> / <span id="total"></span></span>
+          </div>
+          <select id="rate" aria-label="ความเร็วในการเล่น"></select>
+          <button id="highest" title="ไปจุดสูงสุด"><i data-lucide="mountain"></i><span></span></button>
+          <label class="skip"><input type="checkbox" id="skip" checked />ข้ามช่วงหยุด</label>
+          <div class="manual power">
+            <i data-lucide="zap"></i>
+            <button id="less" title="ลดแรงปั่น (↓)"><i data-lucide="minus"></i></button>
+            <b id="watts">160 W</b>
+            <button id="more" title="เพิ่มแรงปั่น (↑)"><i data-lucide="plus"></i></button>
+            <button id="brake" title="กดค้างเพื่อเบรก (B)">เบรก</button>
+          </div>
+        </div>
+        <div class="timeline">
+          <svg viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="fill" x1="0" x2="0" y1="0" y2="1">
+                <stop stop-color="#ffdb17" stop-opacity=".44" />
+                <stop offset="1" stop-color="#ffdb17" stop-opacity=".03" />
+              </linearGradient>
+            </defs>
+            <path id="area" fill="url(#fill)" />
+            <path
+              id="line"
+              stroke="#ffdc17"
+              fill="none"
+              stroke-width="1.7"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="any"
+            id="seek"
+            value="0"
+            aria-label="เลื่อนไปยังเวลาในกิจกรรม"
+          />
+          <div id="cursor"></div>
+        </div>
+        <div class="ticks"><span>0 km</span><span id="gap"></span><span id="length"></span></div>
+      </section>
+    </main>
+    <div id="status" class="glass" role="status">กำลังอ่านข้อมูลการปั่น…</div>
+  </body>
+</html>
