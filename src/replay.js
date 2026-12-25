@@ -21,11 +21,16 @@ import {
   Camera,
   Expand,
   Zap,
+  User,
+  Gauge,
 } from 'lucide'
 import { parseFiles, sample } from './track.js'
 import { createMap } from './ride-map.js'
 import { makeCourse } from './course.js'
 import { advance, clamp, newRide } from './ride.js'
+import { loadProfile } from './profile.js'
+import { enrichTrackPower } from './power.js'
+import { createProfileDialog } from './profile-ui.js'
 import './replay.css'
 import './cycling.css'
 
@@ -52,7 +57,10 @@ const icons = {
   Camera,
   Expand,
   Zap,
+  User,
+  Gauge,
 }
+let profile = loadProfile()
 let course,
   bike,
   scene,
@@ -139,6 +147,22 @@ function chart() {
   $('line').setAttribute('d', path)
   $('area').setAttribute('d', path + 'L1000,60L0,60Z')
 }
+function updatePowerSummary() {
+  if (!track) return
+  const s = enrichTrackPower(track, profile)
+  const recorded = s.powerSource === 'recorded'
+  const badge = $('powerBadge')
+  badge.textContent = recorded ? 'จริง' : '≈ Est'
+  badge.classList.toggle('recorded', recorded)
+  $('sumPower').textContent = `${s.avgPower} / ${s.maxPower} W`
+  $('sumNp').textContent = `${s.normalizedPower} W · ${s.avgWkg.toFixed(2)}`
+  $('sumEnergy').textContent = `${s.workKj} kJ (~${s.estCalories} kcal)`
+  $('sumSpeed').textContent = `${s.avgSpeed.toFixed(1)} km/h`
+  $('sumTss').textContent =
+    s.intensityFactor !== null ? `${s.intensityFactor.toFixed(2)} / ${s.tss ?? '—'}` : '—'
+  $('sumMass').textContent = `${s.totalMassKg.toFixed(1)} kg`
+  $('powerSummary').hidden = false
+}
 function render(jump = false) {
   point = cycling ? course.position(t) : sample(track, t, skip)
   $('now').textContent = clock(cycling ? bike.time : t)
@@ -149,6 +173,13 @@ function render(jump = false) {
   $('speed').textContent = ((cycling ? bike.speed : point.v) * 3.6).toFixed(1)
   $('heart').textContent = point.hr || '—'
   $('temp').textContent = point.temp ?? '—'
+  const liveW = cycling
+    ? bike.power
+    : track.hasPower
+      ? point.power
+      : point.estPower
+  $('livePower').textContent = point.paused ? 0 : Math.round(liveW ?? 0)
+  $('cadence').textContent = point.cadence || '—'
   $('alt').textContent = track.hasAltitude ? Math.round(point.alt) : '—'
   $('distance').textContent = (point.d / 1000).toFixed(2)
   $('gap').textContent =
@@ -182,7 +213,7 @@ $('rate').onchange = () => {
 }
 function setPower(delta) {
   bike.power = clamp(bike.power + delta, 0, 400)
-  $('watts').textContent = bike.power + ' W'
+  $('watts').textContent = `${bike.power} W (${(bike.power / profile.riderWeightKg).toFixed(1)})`
   $('more').disabled = bike.power === 400
   $('less').disabled = bike.power === 0
 }
@@ -219,15 +250,17 @@ async function changeMode(next) {
         if (!targetMode || id !== loadId || cycling) return
         scene = view($('street'), invalidate)
       }
+      scene.setProfile?.(profile)
     } catch (e) {
       message('เปิดมุมมองปั่นไม่ได้ · ' + e.message)
       return
     }
     t = course.distanceAt(point.active)
     if (!bike || Math.abs(t - bike.distance) > 0.1) {
-      bike = newRide(course, bike?.power)
+      bike = newRide(course, bike?.power, profile)
       bike.distance = t
     }
+    bike.profile = profile
     setPower(0)
   } else {
     t = skip ? point.active : point.t
@@ -286,7 +319,7 @@ function play(flag) {
 function seek(seconds) {
   t = Math.min(total(), Math.max(0, seconds))
   if (cycling) {
-    bike = newRide(course, bike.power)
+    bike = newRide(course, bike.power, profile)
     bike.distance = t
     if (playing) bike.status = 'riding'
   }
@@ -311,6 +344,7 @@ async function load(files, preset = false) {
     course = bike = null
     streets = { urban: false, roads: [] }
     track = data
+    updatePowerSummary()
     t = 0
     point = sample(track, 0, skip)
     jumpToPeak = preset && location.hash.endsWith('peak')
@@ -331,6 +365,24 @@ async function load(files, preset = false) {
     if (id === loadId) message(e.message, !!track)
   }
 }
+const profileDialog = createProfileDialog({
+  getProfile: () => profile,
+  onChange: (next) => {
+    profile = next
+    if (bike) bike.profile = next
+    if (scene) {
+      scene.setProfile?.(next)
+      invalidate()
+    }
+    if (track) {
+      updatePowerSummary()
+      render(true)
+    }
+    if (cycling && bike) setPower(0)
+    message(`Profile saved · ${next.riderWeightKg} kg rider · ${next.bikeWeightKg} kg bike`)
+  },
+})
+$('profile').onclick = () => profileDialog.open()
 async function localFiles() {
   if (!['127.0.0.1', 'localhost'].includes(location.hostname)) return []
   const pair = await Promise.all(

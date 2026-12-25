@@ -138,6 +138,8 @@ export function buildTrack(input, session = {}, source = 'GPX') {
     p.d *= length / dist
   }
   if (!finite(input[0]?.v)) points[0].v = points[1].v
+  const hasPower = points.some((p) => finite(p.power) && p.power >= 0)
+  const hasCadence = points.some((p) => finite(p.cadence) && p.cadence > 0)
   return {
     points,
     start,
@@ -147,6 +149,8 @@ export function buildTrack(input, session = {}, source = 'GPX') {
     lo,
     hi: points[high].alt,
     hasAltitude: finite(firstAlt),
+    hasPower,
+    hasCadence,
     duration,
     elapsed: end - start,
     ascent: session.total_ascent ?? ascent,
@@ -180,6 +184,9 @@ export function sample(track, seconds, skip) {
     v: paused ? 0 : lerp('v'),
     hr: paused ? undefined : s.hr,
     temp: s.temp,
+    power: paused ? 0 : s.power,
+    estPower: paused ? 0 : s.estPower,
+    cadence: paused ? undefined : s.cadence,
     paused,
     index: k === 1 ? hi : lo,
     t: skip ? lerp('t') : time,

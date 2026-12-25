@@ -59,20 +59,46 @@ export function grade(route, s) {
   return (elevation(route, b) - elevation(route, a)) / (b - a)
 }
 
-export function newRide(route, power = 160) {
-  return { route, distance: 0, speed: 0, time: 0, phase: 0, status: 'ready', power }
+import {
+  DEFAULT_PROFILE,
+  airDensity,
+  drivetrainEfficiency,
+  estimateCdA,
+  normalizeProfile,
+  rollingResistance,
+  totalMass,
+} from './profile.js'
+
+export function newRide(route, power = 160, profile = DEFAULT_PROFILE) {
+  return {
+    route,
+    distance: 0,
+    speed: 0,
+    time: 0,
+    phase: 0,
+    status: 'ready',
+    power,
+    profile: normalizeProfile(profile),
+  }
 }
 
 export function advance(ride, seconds, brake = false) {
   if (ride.status !== 'riding') return
-  const mass = 82
+  const profile = ride.profile ? normalizeProfile(ride.profile) : DEFAULT_PROFILE
+  const mass = totalMass(profile)
+  const crr = rollingResistance(profile)
+  const cda = estimateCdA(profile)
+  const eta = drivetrainEfficiency(profile)
+  const tempC = ride.tempC
   while (seconds > 0) {
     const dt = Math.min(seconds, 1 / 60)
     seconds -= dt
     const v = ride.speed
     const g = grade(ride.route, ride.distance)
-    const drive = brake ? 0 : Math.min(165, (0.96 * ride.power) / Math.max(v, 1))
-    const resistance = (mass * 9.81 * (0.005 + g)) / Math.hypot(1, g) + 0.205 * v * v
+    const alt = ride.route.heights ? elevation(ride.route, ride.distance) : ride.route.position?.(ride.distance)?.alt
+    const rho = airDensity(tempC, alt)
+    const drive = brake ? 0 : Math.min(180, (eta * ride.power) / Math.max(v, 1))
+    const resistance = (mass * 9.81 * (crr + g)) / Math.hypot(1, g) + 0.5 * rho * cda * v * v
     ride.speed = Math.max(0, v + dt * ((drive - resistance) / mass - (brake ? 3.8 : 0)))
     const ds = ((v + ride.speed) * dt) / 2
     ride.distance += ds

@@ -48,3 +48,14 @@ test('Missing elevation, duplicate times and invalid locations', () => {
   assert.ok(tr.length > 111 && tr.length < 112)
   assert.throws(() => buildTrack([{ time: 1, lat: 90, lon: 0 }]))
 })
+test('sample exposes recorded power and cadence when present', () => {
+  const tr = buildTrack([
+    { time: 10, lat: 17, lon: 102, alt: 200, power: 190, cadence: 85 },
+    { time: 15, lat: 17.001, lon: 102, alt: 202, power: 210, cadence: 90 },
+  ])
+  assert.equal(tr.hasPower, true)
+  assert.equal(tr.hasCadence, true)
+  const p = sample(tr, 4, true)
+  assert.equal(p.power, 210)
+  assert.equal(p.cadence, 90)
+})

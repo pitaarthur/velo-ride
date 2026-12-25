@@ -20,9 +20,12 @@ import {
   Minus,
   Plus,
   X,
+  User,
 } from 'lucide'
 import { routes, newRide, advance, grade, elevation, clamp } from './ride.js'
 import { view } from './view.js'
+import { loadProfile, totalMass, estimateCdA, rollingResistance } from './profile.js'
+import { createProfileDialog } from './profile-ui.js'
 
 const icons = {
   Map: MapIcon,
@@ -44,13 +47,15 @@ const icons = {
   Minus,
   Plus,
   X,
+  User,
 }
 const refreshIcons = () => createIcons({ icons })
 const $ = (id) => document.getElementById(id)
 const panel = $('panel'),
   content = $('content')
 const cameras = ['ตามหลัง', 'มุมผู้ปั่น', 'มุมสูง']
-let ride = newRide(routes[0])
+let profile = loadProfile()
+let ride = newRide(routes[0], 160, profile)
 let mode = 0,
   shadows = true,
   rate = 1,
@@ -121,13 +126,15 @@ function controls() {
   $('reset').hidden = ready
   $('viewName').textContent = cameras[mode]
   $('power').textContent = ride.power + ' W'
+  $('wkg').textContent =
+    (ride.power / profile.riderWeightKg).toFixed(2) + ' W/kg · ' + totalMass(profile).toFixed(1) + ' kg'
   $('minus').disabled = ride.power === 0
   $('plus').disabled = ride.power === 400
   refreshIcons()
   dirty = true
 }
 function reset(r = ride.route) {
-  ride = newRide(r, ride.power)
+  ride = newRide(r, ride.power, profile)
   braking(false)
   routeInfo()
   controls()
@@ -235,6 +242,20 @@ function finish() {
     panel.close()
     toggle()
   }
+}
+const profileDialog = createProfileDialog({
+  getProfile: () => profile,
+  onChange: (next) => {
+    profile = next
+    ride.profile = next
+    scene.setProfile?.(next)
+    controls()
+    notice(`Profile saved · ${totalMass(next).toFixed(1)} kg · CdA ${estimateCdA(next).toFixed(3)} · Crr ${rollingResistance(next).toFixed(4)}`)
+  },
+})
+$('profile').onclick = () => {
+  braking(false)
+  profileDialog.open()
 }
 $('play').onclick = toggle
 $('reset').onclick = () => confirmRide(ride.route)

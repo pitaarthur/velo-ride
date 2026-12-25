@@ -17,8 +17,15 @@ export function view(canvas, invalidate = () => {}) {
   Object.assign(sun.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 1, far: 100 })
   sun.shadow.normalBias = 0.018
   sun.shadow.bias = -0.00018
-  let scene, world, route
+  let scene, world, route, profileKey = ''
   const vec = (p) => new T.Vector3(...p)
+  function setProfile(profile) {
+    if (!profile) return
+    const key = JSON.stringify(profile)
+    if (key === profileKey) return
+    profileKey = key
+    bike.applyProfile(profile)
+  }
   function load(next) {
     if (scene) {
       world.dispose?.()
@@ -49,6 +56,7 @@ export function view(canvas, invalidate = () => {}) {
   resize()
   function draw(ride, mode, shadows, context) {
     if (route !== ride.route) load(ride.route)
+    if (ride.profile) setProfile(ride.profile)
     renderer.shadowMap.enabled = shadows
     const s = ride.distance,
       at = world.at
@@ -80,10 +88,11 @@ export function view(canvas, invalidate = () => {}) {
     sun.target.position.copy(center).addScaledVector(forward, 8)
     sun.position.copy(sun.target.position).add(new T.Vector3(-29, 39, 15))
     const portrait = camera.aspect < 0.86
+    const heightScale = ride.profile?.heightCm ? Math.max(0.85, Math.min(1.18, ride.profile.heightCm / 172)) : 1
     if (mode === 1) {
       camera.position.copy(center).addScaledVector(forward, 0.3)
-      camera.position.y += 1.52
-      camera.lookAt(vec(at(s + 8, lane, 0.78)))
+      camera.position.y += 1.52 * heightScale
+      camera.lookAt(vec(at(s + 8, lane, 0.78 * heightScale)))
     } else {
       const back = mode === 2 ? (gps ? 17 : 9) : portrait ? 4.65 : gps ? 5.95 : 5.3
       camera.position.copy(center).addScaledVector(forward, -back)
@@ -95,5 +104,5 @@ export function view(canvas, invalidate = () => {}) {
     }
     renderer.render(scene, camera)
   }
-  return { resize, draw }
+  return { resize, draw, setProfile }
 }

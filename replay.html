@@ -34,6 +34,9 @@
         <button id="rideMode" aria-pressed="false"><i data-lucide="bike"></i>ปั่นเอง</button>
       </div>
       <div class="spacer"></div>
+      <button id="profile" class="glass" title="Rider & Bike Profile">
+        <i data-lucide="user"></i><span>Profile</span>
+      </button>
       <button id="upload" class="glass" title="เลือกไฟล์ GPX หรือ FIT">
         <i data-lucide="upload"></i><span>นำเข้า GPX / FIT</span>
       </button>
@@ -63,12 +66,26 @@
           <div class="recorded">
             <label><i data-lucide="thermometer"></i>อุณหภูมิ</label><b id="temp"></b> °C
           </div>
+          <div class="recorded">
+            <label><i data-lucide="zap"></i>กำลัง <em id="powerBadge" class="power-badge">≈ Est</em></label><b id="livePower">—</b> W
+          </div>
+          <div class="recorded">
+            <label><i data-lucide="gauge"></i>รอบขา</label><b id="cadence">—</b> rpm
+          </div>
           <div class="manual">
             <label><i data-lucide="trending-up"></i>ความชัน</label><b id="slope"></b> %
           </div>
           <div class="manual">
             <label><i data-lucide="flag"></i>คงเหลือ</label><b id="remaining"></b> km
           </div>
+        </div>
+        <div id="powerSummary" class="power-summary recorded" hidden>
+          <div><span>Avg / Max</span><b id="sumPower">—</b></div>
+          <div><span>NP / W/kg</span><b id="sumNp">—</b></div>
+          <div><span>Energy</span><b id="sumEnergy">—</b></div>
+          <div><span>Avg Speed</span><b id="sumSpeed">—</b></div>
+          <div><span>IF / TSS</span><b id="sumTss">—</b></div>
+          <div><span>Total Mass</span><b id="sumMass">—</b></div>
         </div>
         <footer>
           <span>ไต่ขึ้นรวม <b id="ascent"></b></span><span id="localTime"></span>

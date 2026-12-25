@@ -60,3 +60,16 @@ for (const route of routes) {
     assert.equal(r.time, t)
   })
 }
+test('heavier rider climbs slower and aero position is faster at equal power', () => {
+  const light = { ...newRide(routes[2], 220, { riderWeightKg: 60, bikeWeightKg: 7.5 }), status: 'riding' }
+  const heavy = { ...newRide(routes[2], 220, { riderWeightKg: 90, bikeWeightKg: 10 }), status: 'riding' }
+  advance(light, 30)
+  advance(heavy, 30)
+  assert.ok(light.distance > heavy.distance)
+
+  const aero = { ...newRide(routes[1], 200, { bikeType: 'aero', position: 'drops' }), status: 'riding' }
+  const mtb = { ...newRide(routes[1], 200, { bikeType: 'mtb', position: 'upright' }), status: 'riding' }
+  advance(aero, 30)
+  advance(mtb, 30)
+  assert.ok(aero.distance > mtb.distance)
+})
